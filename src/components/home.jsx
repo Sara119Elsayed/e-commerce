@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useShop } from '../Context/ShopContext';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onEdit, onDelete }) {
   const { addToCart, toggleWishlist, isWishlisted } = useShop();
 
   return (
@@ -36,6 +36,12 @@ export default function ProductCard({ product }) {
             </button>
           </div>
 				</div>
+        {(onEdit || onDelete) && (
+          <div className="product-management-actions">
+            {onEdit && <button className="ui-button" onClick={() => onEdit(product)}>Edit</button>}
+            {onDelete && <button className="ui-button danger" onClick={() => onDelete(product)}>Delete</button>}
+          </div>
+        )}
 			</div>
 		</article>
 	);

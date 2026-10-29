@@ -297,6 +297,42 @@ select {
 	color: #0f172a;
 }
 
+.ui-button.danger {
+	background: #fee2e2;
+	color: #b91c1c;
+}
+
+.product-management-actions,
+.editor-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.product-management-actions .ui-button {
+	padding: 7px 11px;
+	font-size: 0.85rem;
+}
+
+.product-editor {
+	max-height: calc(100vh - 32px);
+	overflow-y: auto;
+}
+
+.product-editor textarea {
+	width: 100%;
+	padding: 12px 14px;
+	border: 1px solid #d8e0f0;
+	border-radius: 12px;
+	font: inherit;
+	resize: vertical;
+}
+
+.editor-actions {
+	justify-content: space-between;
+}
+
 .panel-state {
 	padding: 28px;
 	border-radius: 16px;

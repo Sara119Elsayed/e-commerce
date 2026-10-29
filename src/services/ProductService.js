@@ -11,7 +11,7 @@ async function request(url, options = {}) {
     throw new Error(error.message || 'Request failed');
   }
 
-  return response.json();
+  return response.json().catch(() => ({}));
 }
 
 export async function getProducts(params = {}) {
@@ -29,6 +29,17 @@ export async function getProducts(params = {}) {
 
 export async function getProductById(id) {
   return request(`/products/${id}`);
+}
+
+export async function updateProduct(id, product) {
+  return request(`/products/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(product),
+  });
+}
+
+export async function deleteProduct(id) {
+  return request(`/products/${id}`, { method: 'DELETE' });
 }
 
 export async function searchProducts(query) {
@@ -57,6 +68,8 @@ export async function addToCart(userId, products) {
 export default {
   getProducts,
   getProductById,
+  updateProduct,
+  deleteProduct,
   searchProducts,
   getCategories,
   getProductsByCategory,

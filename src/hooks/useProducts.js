@@ -57,7 +57,7 @@ export function useProducts({ query = '', category = '', sortBy = '', order = 'a
     };
   }, [query, category, sortBy, order, limit, skip]);
 
-  return { products, categories, loading, error };
+  return { products, setProducts, categories, loading, error };
 }
 
 export default useProducts;
