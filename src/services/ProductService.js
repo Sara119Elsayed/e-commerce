@@ -14,7 +14,7 @@ async function request(url, options = {}) {
   return response.json().catch(() => ({}));
 }
 
-export async function getProducts(params = {}) {
+function buildQuery(params) {
   const search = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
@@ -23,7 +23,11 @@ export async function getProducts(params = {}) {
     }
   });
 
-  const query = search.toString();
+  return search.toString();
+}
+
+export async function getProducts(params = {}) {
+  const query = buildQuery(params);
   return request(`/products${query ? `?${query}` : ''}`);
 }
 
@@ -42,16 +46,18 @@ export async function deleteProduct(id) {
   return request(`/products/${id}`, { method: 'DELETE' });
 }
 
-export async function searchProducts(query) {
-  return request(`/products/search?q=${encodeURIComponent(query)}`);
+export async function searchProducts(query, params = {}) {
+  const search = buildQuery({ q: query, ...params });
+  return request(`/products/search?${search}`);
 }
 
 export async function getCategories() {
   return request('/products/categories');
 }
 
-export async function getProductsByCategory(category) {
-  return request(`/products/category/${encodeURIComponent(category)}`);
+export async function getProductsByCategory(category, params = {}) {
+  const query = buildQuery(params);
+  return request(`/products/category/${encodeURIComponent(category)}${query ? `?${query}` : ''}`);
 }
 
 export async function getCart(cartId = 1) {

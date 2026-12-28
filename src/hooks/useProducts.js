@@ -3,6 +3,7 @@ import { getProducts, searchProducts, getProductsByCategory, getCategories } fro
 
 export function useProducts({ query = '', category = '', sortBy = '', order = 'asc', limit = 12, skip = 0 } = {}) {
   const [products, setProducts] = useState([]);
+  const [total, setTotal] = useState(0);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -31,20 +32,23 @@ export function useProducts({ query = '', category = '', sortBy = '', order = 'a
         let result;
 
         if (query) {
-          result = await searchProducts(query);
+          result = await searchProducts(query, { limit, skip });
         } else if (category) {
-          result = await getProductsByCategory(category);
+          result = await getProductsByCategory(category, { limit, skip });
         } else {
           result = await getProducts({ limit, skip, sortBy, order });
         }
 
         if (!active) return;
 
-        setProducts(Array.isArray(result.products) ? result.products : Array.isArray(result) ? result : []);
+        const nextProducts = Array.isArray(result.products) ? result.products : Array.isArray(result) ? result : [];
+        setProducts(nextProducts);
+        setTotal(Number.isFinite(result.total) ? result.total : nextProducts.length);
       } catch (err) {
         if (!active) return;
         setError(err.message || 'Unable to load products');
         setProducts([]);
+        setTotal(0);
       } finally {
         if (active) setLoading(false);
       }
@@ -57,7 +61,7 @@ export function useProducts({ query = '', category = '', sortBy = '', order = 'a
     };
   }, [query, category, sortBy, order, limit, skip]);
 
-  return { products, setProducts, categories, loading, error };
+  return { products, setProducts, total, categories, loading, error };
 }
 
 export default useProducts;

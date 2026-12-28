@@ -8,8 +8,8 @@ export default function Search({ value, onChange, onSearch, placeholder = 'Searc
   }
 
   return (
-    <div className={['search-wrapper', className].filter(Boolean).join(' ')}>
-      <input className="ui-input" value={value} onChange={onChange} onKeyDown={handleKey} placeholder={placeholder} />
+    <div className={['flex w-full gap-2', className].filter(Boolean).join(' ')}>
+      <input className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100" value={value} onChange={onChange} onKeyDown={handleKey} placeholder={placeholder} />
       <Button onClick={onSearch}>Search</Button>
     </div>
   )
