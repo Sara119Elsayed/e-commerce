@@ -39,13 +39,6 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section id="plant-care" className="scroll-mt-28 rounded-2xl border border-emerald-100 bg-emerald-50/70 p-6 sm:p-8">
-        <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Care guide</p>
-        <h2 className="text-2xl font-bold text-emerald-950">Plant care</h2>
-        <p className="mt-3 max-w-4xl leading-7 text-emerald-950/75">
-          Every plant has its own needs. Check its product details for light, watering, and placement guidance, and introduce new plants to your home gradually.
-        </p>
-      </section>
 
       <section className="grid gap-4 sm:grid-cols-3">
         {[

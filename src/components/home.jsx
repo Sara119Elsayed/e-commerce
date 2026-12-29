@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useShop } from '../Context/ShopContext';
 
-export default function ProductCard({ product, onEdit, onDelete }) {
+export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, isWishlisted } = useShop();
   const wishlisted = isWishlisted(product.id);
 
@@ -58,12 +58,7 @@ export default function ProductCard({ product, onEdit, onDelete }) {
             </button>
           </div>
 				</div>
-        {(onEdit || onDelete) && (
-          <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-3">
-            {onEdit && <button className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200" onClick={() => onEdit(product)}>Edit</button>}
-            {onDelete && <button className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100" onClick={() => onDelete(product)}>Delete</button>}
-          </div>
-        )}
+       
 			</div>
 		</article>
 	);
