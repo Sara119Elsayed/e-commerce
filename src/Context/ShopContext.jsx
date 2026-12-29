@@ -4,16 +4,19 @@ import { login as loginRequest, register as registerRequest } from '../services/
 
 const ShopContext = createContext(null);
 
-export function ShopProvider({ children }) {
-  const [cart, setCart] = useState(() => {
-    try {
-      const saved = localStorage.getItem('shop-cart');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+function readUserCollection(collection, user) {
+  if (!user || user.id == null) return [];
 
+  try {
+    const saved = localStorage.getItem(`shop-${collection}-${user.id}`);
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function ShopProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem('shop-user');
@@ -24,18 +27,14 @@ export function ShopProvider({ children }) {
   });
 
   const [token, setToken] = useState(() => localStorage.getItem('shop-token') || '');
-  const [wishlist, setWishlist] = useState(() => {
-    try {
-      const saved = localStorage.getItem('shop-wishlist');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [cart, setCart] = useState(() => readUserCollection('cart', user));
+  const [wishlist, setWishlist] = useState(() => readUserCollection('wishlist', user));
 
   useEffect(() => {
-    localStorage.setItem('shop-cart', JSON.stringify(cart));
-  }, [cart]);
+    if (user && token) {
+      localStorage.setItem(`shop-cart-${user.id}`, JSON.stringify(cart));
+    }
+  }, [cart, user, token]);
 
   useEffect(() => {
     if (user) {
@@ -54,8 +53,10 @@ export function ShopProvider({ children }) {
   }, [token]);
 
   useEffect(() => {
-    localStorage.setItem('shop-wishlist', JSON.stringify(wishlist));
-  }, [wishlist]);
+    if (user && token) {
+      localStorage.setItem(`shop-wishlist-${user.id}`, JSON.stringify(wishlist));
+    }
+  }, [wishlist, user, token]);
 
   const cartCount = useMemo(
     () => cart.reduce((total, item) => total + Number(item.quantity || 0), 0),
@@ -127,6 +128,8 @@ export function ShopProvider({ children }) {
   const logout = () => {
     setUser(null);
     setToken('');
+    setCart([]);
+    setWishlist([]);
   };
 
   const login = async (credentials) => {
@@ -140,8 +143,10 @@ export function ShopProvider({ children }) {
       image: result.image,
     };
 
+    setCart(readUserCollection('cart', nextUser));
+    setWishlist(readUserCollection('wishlist', nextUser));
     setUser(nextUser);
-    setToken(result.token || '');
+    setToken(result.token || result.accessToken || '');
     return result;
   };
 
@@ -156,8 +161,10 @@ export function ShopProvider({ children }) {
       image: result.image,
     };
 
+    setCart(readUserCollection('cart', nextUser));
+    setWishlist(readUserCollection('wishlist', nextUser));
     setUser(nextUser);
-    setToken(result.token || '');
+    setToken(result.token || result.accessToken || '');
     return result;
   };
 

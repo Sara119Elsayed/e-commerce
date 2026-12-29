@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useShop } from '../Context/ShopContext';
 
 export default function LoginForm({ onClose }) {
   const { login } = useShop();
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ username: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -26,7 +27,7 @@ export default function LoginForm({ onClose }) {
     try {
       await login({ username: form.username, password: form.password });
       onClose?.();
-      navigate('/');
+      navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed');
     } finally {

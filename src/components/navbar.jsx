@@ -30,19 +30,23 @@ export default function Navbar() {
         </nav>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Link to="/wishlist" className="rounded-lg p-2 text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800" aria-label="Wishlist" title="Wishlist">
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-            </svg>
-          </Link>
-          <Link to="/cart" className="relative rounded-lg p-2 text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800" aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ''}`} title="Cart">
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" />
-              <circle cx="10" cy="20" r="1" />
-              <circle cx="18" cy="20" r="1" />
-            </svg>
-            {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">{cartCount}</span>}
-          </Link>
+          {isAuthenticated && (
+            <>
+              <Link to="/wishlist" className="rounded-lg p-2 text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800" aria-label="Wishlist" title="Wishlist">
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+                </svg>
+              </Link>
+              <Link to="/cart" className="relative rounded-lg p-2 text-slate-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800" aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ''}`} title="Cart">
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6" />
+                  <circle cx="10" cy="20" r="1" />
+                  <circle cx="18" cy="20" r="1" />
+                </svg>
+                {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">{cartCount}</span>}
+              </Link>
+            </>
+          )}
 
           {isAuthenticated ? (
             <>
