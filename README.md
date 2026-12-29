@@ -23,3 +23,7 @@ This repository contains the frontend of E-Commerce, a modern e-commerce web app
 - This repository contains frontend only
 - It consumes REST APIs from DummyJSON (https://dummyjson.com)
 - Wishlist data is stored client-side (localStorage / React Context)
+
+## 🌐 Live Demo
+
+(https://shelfly-swart.vercel.app)
