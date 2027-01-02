@@ -1,40 +1,55 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { addToCart as addCartRequest, getCart } from '../services/ProductService';
-import { login as loginRequest, register as registerRequest } from '../services/AuthService';
 
-const ShopContext = createContext(null);
+import {createContext,useContext,useEffect,useState} from 'react';
 
-function readUserCollection(collection, user) {
-  if (!user || user.id == null) return [];
+import {addToCart as addCartRequest,getCart} from '../services/ProductService';
 
-  try {
-    const saved = localStorage.getItem(`shop-${collection}-${user.id}`);
-    const parsed = saved ? JSON.parse(saved) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
+import {login as loginRequest,register as registerRequest} from '../services/AuthService';
+
+const ShopContext = createContext();
+
+function getUserData(type, userId) {
+  if (!userId) {
     return [];
   }
+
+  const data = localStorage.getItem(`shop-${type}-${userId}`);
+
+  return data ? JSON.parse(data) : [];
 }
 
 export function ShopProvider({ children }) {
+
   const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('shop-user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
+    const savedUser = localStorage.getItem('shop-user');
+
+    return savedUser ? JSON.parse(savedUser) : null;
   });
 
-  const [token, setToken] = useState(() => localStorage.getItem('shop-token') || '');
-  const [cart, setCart] = useState(() => readUserCollection('cart', user));
-  const [wishlist, setWishlist] = useState(() => readUserCollection('wishlist', user));
+  const [token, setToken] = useState(() => {
+    return localStorage.getItem('shop-token') || '';
+  });
 
-  useEffect(() => {
-    if (user && token) {
-      localStorage.setItem(`shop-cart-${user.id}`, JSON.stringify(cart));
+  const [cart, setCart] = useState(() => {
+    const savedUser = localStorage.getItem('shop-user');
+
+    if (savedUser) {
+      const currentUser = JSON.parse(savedUser);
+      return getUserData('cart', currentUser.id);
     }
-  }, [cart, user, token]);
+
+    return [];
+  });
+
+  const [wishlist, setWishlist] = useState(() => {
+    const savedUser = localStorage.getItem('shop-user');
+
+    if (savedUser) {
+      const currentUser = JSON.parse(savedUser);
+      return getUserData('wishlist', currentUser.id);
+    }
+
+    return [];
+  });
 
   useEffect(() => {
     if (user) {
@@ -54,171 +69,241 @@ export function ShopProvider({ children }) {
 
   useEffect(() => {
     if (user && token) {
-      localStorage.setItem(`shop-wishlist-${user.id}`, JSON.stringify(wishlist));
+      localStorage.setItem(
+        `shop-cart-${user.id}`,
+        JSON.stringify(cart)
+      );
+    }
+  }, [cart, user, token]);
+
+  useEffect(() => {
+    if (user && token) {
+      localStorage.setItem(
+        `shop-wishlist-${user.id}`,
+        JSON.stringify(wishlist)
+      );
     }
   }, [wishlist, user, token]);
 
-  const cartCount = useMemo(
-    () => cart.reduce((total, item) => total + Number(item.quantity || 0), 0),
-    [cart],
-  );
-
-  const cartTotal = useMemo(
-    () => cart.reduce((total, item) => total + Number(item.price || 0) * Number(item.quantity || 0), 0),
-    [cart],
-  );
-
-  const isAuthenticated = Boolean(user && token);
-
-  const addToCart = (product, quantity = 1) => {
-    setCart((current) => {
-      const existing = current.find((item) => item.id === product.id);
-
-      if (existing) {
-        return current.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item,
-        );
-      }
-
-      return [...current, { ...product, quantity }];
+  function addToCart(product, quantity = 1) {
+    const existingProduct = cart.find(function (item) {
+      return item.id === product.id;
     });
-  };
 
-  const addToWishlist = (product) => {
-    setWishlist((current) => {
-      if (current.find((p) => p.id === product.id)) return current;
-      return [...current, product];
+    if (existingProduct) {
+      const updatedCart = cart.map(function (item) {
+        if (item.id === product.id) {
+          return {
+            ...item,
+            quantity: item.quantity + quantity,
+          };
+        }
+
+        return item;
+      });
+
+      setCart(updatedCart);
+
+    } else {
+      setCart([
+        ...cart,
+        {
+          ...product,
+          quantity: quantity,
+        },
+      ]);
+    }
+  }
+
+  function removeFromCart(productId) {
+    const updatedCart = cart.filter(function (item) {
+      return item.id !== productId;
     });
-  };
 
-  const removeFromWishlist = (productId) => {
-    setWishlist((current) => current.filter((p) => p.id !== productId));
-  };
+    setCart(updatedCart);
+  }
 
-  const toggleWishlist = (product) => {
-    setWishlist((current) => {
-      if (current.find((p) => p.id === product.id)) return current.filter((p) => p.id !== product.id);
-      return [...current, product];
-    });
-  };
-
-  const isWishlisted = (productId) => wishlist.some((p) => p.id === productId);
-
-  const removeFromCart = (productId) => {
-    setCart((current) => current.filter((item) => item.id !== productId));
-  };
-
-  const updateQuantity = (productId, quantity) => {
+  function updateQuantity(productId, quantity) {
     if (quantity <= 0) {
       removeFromCart(productId);
       return;
     }
 
-    setCart((current) =>
-      current.map((item) =>
-        item.id === productId ? { ...item, quantity } : item,
-      ),
-    );
-  };
+    const updatedCart = cart.map(function (item) {
+      if (item.id === productId) {
+        return {
+          ...item,
+          quantity: quantity,
+        };
+      }
 
-  const clearCart = () => setCart([]);
+      return item;
+    });
 
-  const logout = () => {
+    setCart(updatedCart);
+  }
+
+  function clearCart() {
+    setCart([]);
+  }
+
+  function addToWishlist(product) {
+    const exists = wishlist.find(function (item) {
+      return item.id === product.id;
+    });
+
+    if (!exists) {
+      setWishlist([...wishlist, product]);
+    }
+  }
+
+  function removeFromWishlist(productId) {
+    const updatedWishlist = wishlist.filter(function (item) {
+      return item.id !== productId;
+    });
+
+    setWishlist(updatedWishlist);
+  }
+
+  function toggleWishlist(product) {
+    const exists = wishlist.find(function (item) {
+      return item.id === product.id;
+    });
+
+    if (exists) {
+      removeFromWishlist(product.id);
+    } else {
+      addToWishlist(product);
+    }
+  }
+
+  function isWishlisted(productId) {
+    return wishlist.some(function (item) {
+      return item.id === productId;
+    });
+  }
+
+  const cartCount = cart.reduce(function (total, item) {
+    return total + item.quantity;
+  }, 0);
+
+  const cartTotal = cart.reduce(function (total, item) {
+    return total + item.price * item.quantity;
+  }, 0);
+
+  async function login(credentials) {
+    const result = await loginRequest(credentials);
+
+    const loggedUser = {
+      id: result.id,
+      username: result.username,
+      firstName: result.firstName,
+      lastName: result.lastName,
+      email: result.email,
+      image: result.image,
+    };
+
+    setUser(loggedUser);
+    setToken(result.token || result.accessToken || '');
+
+    setCart(getUserData('cart', loggedUser.id));
+    setWishlist(getUserData('wishlist', loggedUser.id));
+
+    return result;
+  }
+
+  async function register(userData) {
+    const result = await registerRequest(userData);
+
+    const newUser = {
+      id: result.id,
+      username: result.username,
+      firstName: result.firstName,
+      lastName: result.lastName,
+      email: result.email,
+      image: result.image,
+    };
+
+    setUser(newUser);
+    setToken(result.token || result.accessToken || '');
+
+    setCart(getUserData('cart', newUser.id));
+    setWishlist(getUserData('wishlist', newUser.id));
+
+    return result;
+  }
+
+  function logout() {
     setUser(null);
     setToken('');
     setCart([]);
     setWishlist([]);
-  };
+  }
 
-  const login = async (credentials) => {
-    const result = await loginRequest(credentials);
-    const nextUser = {
-      id: result.id,
-      username: result.username,
-      firstName: result.firstName,
-      lastName: result.lastName,
-      email: result.email,
-      image: result.image,
-    };
+  async function fetchCart(cartId = 1) {
+    const result = await getCart(cartId);
 
-    setCart(readUserCollection('cart', nextUser));
-    setWishlist(readUserCollection('wishlist', nextUser));
-    setUser(nextUser);
-    setToken(result.token || result.accessToken || '');
+    setCart(result.products || []);
+
     return result;
-  };
+  }
 
-  const register = async (userData) => {
-    const result = await registerRequest(userData);
-    const nextUser = {
-      id: result.id,
-      username: result.username,
-      firstName: result.firstName,
-      lastName: result.lastName,
-      email: result.email,
-      image: result.image,
-    };
+  async function addCartRequestToServer(userId, products) {
+    const result = await addCartRequest(userId, products);
 
-    setCart(readUserCollection('cart', nextUser));
-    setWishlist(readUserCollection('wishlist', nextUser));
-    setUser(nextUser);
-    setToken(result.token || result.accessToken || '');
-    return result;
-  };
-
-  const fetchCart = async (cartId = 1) => {
-    const response = await getCart(cartId);
-    setCart(response.products || []);
-    return response;
-  };
-
-  const addCartRequestToServer = async (userId, productList) => {
-    const result = await addCartRequest(userId, productList);
     if (result.products) {
-      setCart(result.products.map((item) => ({ ...item.product, quantity: item.quantity })));
+      const updatedCart = result.products.map(function (item) {
+        return {
+          ...item.product,
+          quantity: item.quantity,
+        };
+      });
+
+      setCart(updatedCart);
     }
+
     return result;
+  }
+
+  const value = {
+    user,
+    token,
+    cart,
+    wishlist,
+
+    cartCount,
+    cartTotal,
+
+    isAuthenticated: Boolean(user && token),
+
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+
+    addToWishlist,
+    removeFromWishlist,
+    toggleWishlist,
+    isWishlisted,
+
+    login,
+    register,
+    logout,
+
+    fetchCart,
+    addCartRequestToServer,
+
+    setUser,
+    setToken,
   };
 
-  const value = useMemo(
-    () => ({
-      cart,
-      user,
-      token,
-      wishlist,
-      cartCount,
-      cartTotal,
-      isAuthenticated,
-      addToCart,
-      addToWishlist,
-      removeFromWishlist,
-      toggleWishlist,
-      isWishlisted,
-      removeFromCart,
-      updateQuantity,
-      clearCart,
-      login,
-      logout,
-      register,
-      fetchCart,
-      addCartRequestToServer,
-      setUser,
-      setToken,
-    }),
-    [cart, user, token, wishlist, cartCount, cartTotal, isAuthenticated],
+  return (
+    <ShopContext.Provider value={value}>
+      {children}
+    </ShopContext.Provider>
   );
-
-  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }
 
 export function useShop() {
-  const context = useContext(ShopContext);
-
-  if (!context) {
-    throw new Error('useShop must be used within a ShopProvider');
-  }
-
-  return context;
+  return useContext(ShopContext);
 }

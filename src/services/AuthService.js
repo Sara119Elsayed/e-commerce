@@ -1,103 +1,93 @@
-import { API_URL } from '../utils/apiUrl';
+
+import api from '../utils/apiUrl';
 
 const LOCAL_USERS_KEY = 'shop-local-users';
 
-function readLocalUsers() {
-  try {
-    const saved = localStorage.getItem(LOCAL_USERS_KEY);
-    return saved ? JSON.parse(saved) : [];
-  } catch {
-    return [];
+function getLocalUsers() {
+  const users = localStorage.getItem(LOCAL_USERS_KEY);
+
+  if (users) {
+    return JSON.parse(users);
   }
+
+  return [];
 }
 
-function writeLocalUsers(users) {
+function saveLocalUsers(users) {
   localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
 }
 
-function toUserRecord(user) {
-  return {
-    id: user.id,
-    username: user.username,
-    firstName: user.firstName || user.name || user.username,
-    lastName: user.lastName || '',
-    email: user.email || `${user.username}@example.com`,
-    image: user.image || '',
-    password: user.password || '',
-  };
-}
-
 export async function login(credentials) {
-  const username = String(credentials?.username || '').trim();
-  const password = String(credentials?.password || '').trim();
+  const username = credentials.username.trim();
+  const password = credentials.password.trim();
 
   if (!username || !password) {
-    throw new Error('Please enter your username and password.');
+    throw new Error('Please enter username and password.');
   }
 
   try {
-    const response = await fetch(`${API_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+    const response = await api.post('/auth/login', {
+      username,
+      password,
     });
 
-    if (response.ok) {
-      return response.json();
-    }
+    return response.data;
 
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || 'Login failed');
   } catch (error) {
-    const localUser = readLocalUsers().find(
-      (user) => user.username.toLowerCase() === username.toLowerCase() && user.password === password,
-    );
 
-    if (localUser) {
+    const users = getLocalUsers();
+
+    const user = users.find(function (item) {
+      return (
+        item.username.toLowerCase() === username.toLowerCase() &&
+        item.password === password
+      );
+    });
+
+    if (user) {
       return {
-        ...toUserRecord(localUser),
-        token: `local-${localUser.id}`,
+        ...user,
+        token: `local-${user.id}`,
       };
     }
 
-    if (error instanceof Error) {
-      throw error;
-    }
-
-    throw new Error('Login failed');
+    throw new Error(
+      error.response?.data?.message || 'Invalid username or password.'
+    );
   }
 }
 
-export async function register(userData) {
-  const username = String(userData?.username || '').trim();
-  const password = String(userData?.password || '').trim();
-  const firstName = String(userData?.firstName || '').trim();
-  const lastName = String(userData?.lastName || '').trim();
-  const email = String(userData?.email || '').trim();
+export function register(userData) {
+  const users = getLocalUsers();
+
+  const username = userData.username.trim();
+  const password = userData.password.trim();
 
   if (!username || !password) {
     throw new Error('Username and password are required.');
   }
 
-  const users = readLocalUsers();
-  const exists = users.some((user) => user.username.toLowerCase() === username.toLowerCase());
-
-  if (exists) {
-    throw new Error('An account with that username already exists.');
-  }
-
-  const newUser = toUserRecord({
-    id: Date.now(),
-    username,
-    firstName,
-    lastName,
-    email: email || `${username}@example.com`,
-    image: '',
-    password,
+  const userExists = users.find(function (user) {
+    return user.username.toLowerCase() === username.toLowerCase();
   });
 
+  if (userExists) {
+    throw new Error('Username already exists.');
+  }
+
+  const newUser = {
+    id: Date.now(),
+    username: username,
+    firstName: userData.firstName || username,
+    lastName: userData.lastName || '',
+    email: userData.email || `${username}@example.com`,
+    image: '',
+    password: password,
+  };
+
   users.push(newUser);
-  writeLocalUsers(users);
+
+  saveLocalUsers(users);
 
   return {
     ...newUser,
@@ -105,4 +95,7 @@ export async function register(userData) {
   };
 }
 
-export default { login, register };
+export default {
+  login,
+  register,
+};

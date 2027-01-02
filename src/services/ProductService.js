@@ -1,74 +1,58 @@
-import { API_URL } from '../utils/apiUrl';
 
-async function request(url, options = {}) {
-  const response = await fetch(`${API_URL}${url}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    ...options,
-  });
+import api from '../utils/apiUrl';
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || 'Request failed');
-  }
-
-  return response.json().catch(() => ({}));
+export function getProducts(params = {}) {
+  return api.get('/products', {
+    params: params,
+  }).then(response => response.data);
 }
 
-function buildQuery(params) {
-  const search = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') {
-      search.append(key, String(value));
-    }
-  });
-
-  return search.toString();
+export function getProductById(id) {
+  return api.get(`/products/${id}`)
+    .then(response => response.data);
 }
 
-export async function getProducts(params = {}) {
-  const query = buildQuery(params);
-  return request(`/products${query ? `?${query}` : ''}`);
+export function updateProduct(id, product) {
+  return api.put(`/products/${id}`, product)
+    .then(response => response.data);
 }
 
-export async function getProductById(id) {
-  return request(`/products/${id}`);
+export function deleteProduct(id) {
+  return api.delete(`/products/${id}`)
+    .then(response => response.data);
 }
 
-export async function updateProduct(id, product) {
-  return request(`/products/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(product),
-  });
+export function searchProducts(query, params = {}) {
+  return api.get('/products/search', {
+    params: {
+      q: query,
+      ...params,
+    },
+  }).then(response => response.data);
 }
 
-export async function deleteProduct(id) {
-  return request(`/products/${id}`, { method: 'DELETE' });
+export function getCategories() {
+  return api.get('/products/categories')
+    .then(response => response.data);
 }
 
-export async function searchProducts(query, params = {}) {
-  const search = buildQuery({ q: query, ...params });
-  return request(`/products/search?${search}`);
+export function getProductsByCategory(category, params = {}) {
+  return api.get(
+    `/products/category/${encodeURIComponent(category)}`,
+    { params: params }
+  ).then(response => response.data);
 }
 
-export async function getCategories() {
-  return request('/products/categories');
+export function getCart(cartId = 1) {
+  return api.get(`/carts/${cartId}`)
+    .then(response => response.data);
 }
 
-export async function getProductsByCategory(category, params = {}) {
-  const query = buildQuery(params);
-  return request(`/products/category/${encodeURIComponent(category)}${query ? `?${query}` : ''}`);
-}
-
-export async function getCart(cartId = 1) {
-  return request(`/carts/${cartId}`);
-}
-
-export async function addToCart(userId, products) {
-  return request('/carts/add', {
-    method: 'POST',
-    body: JSON.stringify({ userId, products }),
-  });
+export function addToCart(userId, products) {
+  return api.post('/carts/add', {
+    userId: userId,
+    products: products,
+  }).then(response => response.data);
 }
 
 export default {
